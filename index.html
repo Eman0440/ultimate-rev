@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b10">
+<title>ULTIMATE REV — Engine Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#131821;--line:#293342;--muted:#91a0b2;--red:#ff3b43;--gold:#ffbf59}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#273142 0,#090b10 55%);color:#f4f6fa;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;min-height:100vh}
+header{padding:22px 18px 14px;display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto}
+.brand{font-weight:900;letter-spacing:.16em;font-size:13px}.brand span{color:var(--red)}.status{font-size:10px;color:#aab5c3;letter-spacing:.12em}
+main{max-width:760px;margin:auto;padding:0 14px 28px}.hero{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:linear-gradient(145deg,#1c2633,#10151d 65%);position:relative;min-height:180px;padding:20px}
+.hero:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;border:1px solid #ffffff12;right:-60px;top:-80px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff05}
+.kicker{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:800}.carname{font-size:clamp(26px,7vw,42px);font-weight:950;letter-spacing:-.05em;margin:8px 0 3px}.spec{font-size:12px;color:#aeb9c8}.pill{display:inline-block;border:1px solid #ffffff24;border-radius:30px;padding:7px 10px;font-size:10px;margin-top:16px;color:#e4e9f0}
+.panel{background:linear-gradient(160deg,#171e29,#10151c);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.label{font-size:10px;letter-spacing:.16em;color:var(--muted);font-weight:800}
+select,button{font:inherit;color:inherit}select{background:#0b1017;border:1px solid #354153;border-radius:12px;padding:12px;width:100%;margin-top:10px;font-weight:700}
+.gaugewrap{display:flex;justify-content:center;padding:18px 0 8px}.gauge{width:min(78vw,330px);height:auto;overflow:visible}.rpm{font-size:37px;font-weight:900;letter-spacing:-.04em}.unit{font-size:10px;letter-spacing:.18em;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#0c1118;border:1px solid #222d3a;border-radius:14px;padding:12px 8px;text-align:center}.metric strong{display:block;font-size:18px}.metric small{font-size:9px;color:var(--muted);letter-spacing:.13em}
+.controls{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-top:12px}.controlbtn{border:1px solid #3a4657;background:#1a2330;border-radius:15px;padding:14px 10px;font-weight:850;letter-spacing:.08em;font-size:11px;min-height:54px}.controlbtn.primary{background:linear-gradient(135deg,#ff454d,#b81725);border:0;box-shadow:0 8px 25px #e52b3530}.controlbtn:active{transform:scale(.985)}.controlbtn:disabled{opacity:.45}
+.throttle{width:100%;height:14px;accent-color:var(--red);margin:18px 0 5px}.throttlehint{display:flex;justify-content:space-between;color:var(--muted);font-size:9px;letter-spacing:.12em}
+.gears{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}.gear{padding:12px 0;border-radius:10px;background:#0b1118;border:1px solid #2a3544;text-align:center;font-weight:900}.gear.active{background:#42191e;border-color:var(--red);color:#ff7379}
+.note{color:#9eabba;font-size:11px;line-height:1.55}.footer{text-align:center;color:#718094;font-size:9px;letter-spacing:.12em;padding:20px}
+.sample{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:10px}.sample input{font-size:11px;max-width:100%}
+@media(min-width:600px){main{padding-left:20px;padding-right:20px}.hero{padding:28px}.panel{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="brand">ULTIMATE <span>REV</span></div><div class="status">ENGINE LAB · BUILD 01</div></header>
+<main>
+<section class="hero">
+ <div class="kicker">YOUR GARAGE / ALWAYS UNLOCKED</div>
+ <div class="carname" id="heroName">AMG CLS 63</div>
+ <div class="spec" id="heroSpec">5.5L V8 BITURBO · SYNTH ENGINE MODEL</div>
+ <div class="pill">● FREE GARAGE &nbsp; / &nbsp; NO IN-APP PURCHASES</div>
+</section>
+<section class="panel">
+ <div class="row"><div class="label">SELECT YOUR MACHINE</div><div class="label">01 — GARAGE</div></div>
+ <select id="carSelect" aria-label="Choose car">
+  <option value="cls">Mercedes-AMG CLS 63</option><option value="ml">Mercedes-AMG ML 63</option>
+  <option value="c63">Mercedes-AMG C 63</option><option value="ferrari">Ferrari 488 GTB</option>
+  <option value="lambo">Lamborghini Aventador</option><option value="m5">BMW M5 F90</option>
+  <option value="rs6">Audi RS 6</option><option value="gtr">Nissan GT-R R35</option>
+  <option value="porsche">Porsche 911 Turbo S</option>
+ </select>
+ <div class="gaugewrap">
+  <svg class="gauge" viewBox="0 0 320 205" role="img" aria-label="Engine RPM gauge">
+   <path d="M38 166 A122 122 0 0 1 282 166" fill="none" stroke="#283342" stroke-width="15" stroke-linecap="round"/>
+   <path id="arc" d="M38 166 A122 122 0 0 1 282 166" fill="none" stroke="#ff454d" stroke-width="15" stroke-linecap="round" stroke-dasharray="0 400"/>
+   <g id="ticks" stroke="#8491a2" stroke-width="2"></g>
+   <line id="needle" x1="160" y1="166" x2="160" y2="62" stroke="#fff" stroke-width="3" stroke-linecap="round" transform="rotate(-130 160 166)"/>
+   <circle cx="160" cy="166" r="8" fill="#ff454d" stroke="#fff" stroke-width="2"/>
+   <text x="160" y="126" text-anchor="middle" fill="#fff" class="rpm" id="rpmText">850</text>
+   <text x="160" y="144" text-anchor="middle" fill="#9eabba" class="unit">RPM</text>
+   <text x="45" y="190" fill="#91a0b2" font-size="9">0</text><text x="266" y="190" fill="#91a0b2" font-size="9">8</text>
+  </svg>
+ </div>
+ <div class="metrics">
+  <div class="metric"><strong id="speed">0</strong><small>KM/H</small></div>
+  <div class="metric"><strong id="gearMetric">P</strong><small>GEAR</small></div>
+  <div class="metric"><strong id="engineState">OFF</strong><small>ENGINE</small></div>
+ </div>
+ <div class="controls">
+  <button class="controlbtn" id="startBtn">⏻ &nbsp; START ENGINE</button>
+  <button class="controlbtn primary" id="revBtn" disabled>HOLD TO REV</button>
+ </div>
+ <input class="throttle" id="throttle" type="range" min="0" max="100" value="0" aria-label="Throttle">
+ <div class="throttlehint"><span>THROTTLE</span><span id="throttleVal">0%</span><span>100%</span></div>
+ <div class="gears">
+  <button class="gear active" data-gear="P">P</button><button class="gear" data-gear="1">1</button><button class="gear" data-gear="2">2</button><button class="gear" data-gear="3">3</button><button class="gear" data-gear="4">4</button>
+ </div>
+</section>
+<section class="panel">
+ <div class="row"><div class="label">02 — SOUND PROFILE</div><div class="label">HYBRID AUDIO</div></div>
+ <p class="note">This first build synthesizes an engine tone in real time. You can also load an audio recording you own or are licensed to use, and play it as an additional layer.</p>
+ <div class="sample"><input id="sampleFile" type="file" accept="audio/*" aria-label="Load your own engine recording"><button class="controlbtn" id="samplePlay" disabled>PLAY RECORDING</button></div>
+ <p class="note" id="sampleStatus">No recording loaded.</p>
+</section>
+<section class="panel">
+ <div class="label">03 — QUICK NOTES</div>
+ <p class="note">Best experience: open this page in Safari, tap Start Engine, then use Add to Home Screen in the Share menu. Audio begins only after your tap, as required by iPhone browsers.</p>
+ <p class="note">Engine sound is an original synthesized approximation, not an authentic recording of the named vehicles. Add your own properly licensed recordings for a more realistic hybrid sound.</p>
+</section>
+<div class="footer">ULTIMATE REV · PERSONAL PROJECT · BUILD 01</div>
+</main>
+<script>
+const cars={
+ cls:{name:"AMG CLS 63",spec:"5.5L V8 BITURBO",idle:780,red:6800,cyl:8,boost:1.0},
+ ml:{name:"AMG ML 63",spec:"5.5L V8 BITURBO SUV",idle:720,red:6500,cyl:8,boost:.92},
+ c63:{name:"AMG C 63",spec:"4.0L V8 BITURBO",idle:800,red:7200,cyl:8,boost:1.08},
+ ferrari:{name:"FERRARI 488 GTB",spec:"3.9L TWIN-TURBO V8",idle:950,red:8000,cyl:8,boost:1.16},
+ lambo:{name:"AVENTADOR",spec:"6.5L NATURALLY ASPIRATED V12",idle:850,red:8500,cyl:12,boost:1.22},
+ m5:{name:"BMW M5 F90",spec:"4.4L TWIN-TURBO V8",idle:750,red:7200,cyl:8,boost:1.04},
+ rs6:{name:"AUDI RS 6",spec:"4.0L TWIN-TURBO V8",idle:760,red:7000,cyl:8,boost:1.02},
+ gtr:{name:"NISSAN GT-R R35",spec:"3.8L TWIN-TURBO V6",idle:780,red:7000,cyl:6,boost:1.0},
+ porsche:{name:"911 TURBO S",spec:"3.8L TWIN-TURBO FLAT-SIX",idle:850,red:7200,cyl:6,boost:1.1}
+};
+let car=cars.cls, audio=null, osc1=null,osc2=null,filter=null,gain=null,noiseGain=null,noiseSrc=null;
+let running=false,rpm=0,target=0,gear="P",sampleBuffer=null,sampleSource=null,sampleGain=null,raf=null;
+const $=id=>document.getElementById(id);
+function setupAudio(){
+ if(audio)return;
+ const AC=window.AudioContext||window.webkitAudioContext; audio=new AC();
+ osc1=audio.createOscillator();osc2=audio.createOscillator();filter=audio.createBiquadFilter();gain=audio.createGain();noiseGain=audio.createGain();
+ osc1.type="sawtooth";osc2.type="triangle";filter.type="lowpass";filter.frequency.value=900;gain.gain.value=0;noiseGain.gain.value=0;
+ osc1.connect(filter);osc2.connect(filter);filter.connect(gain);gain.connect(audio.destination);
+ // A quiet filtered noise layer adds a soft exhaust-like texture, not a recording.
+ const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+ noiseSrc=audio.createBufferSource();noiseSrc.buffer=buffer;noiseSrc.loop=true;
+ const nf=audio.createBiquadFilter();nf.type="lowpass";nf.frequency.value=420;noiseSrc.connect(nf);nf.connect(noiseGain);noiseGain.connect(audio.destination);noiseSrc.start();
+ osc1.start();osc2.start();
+}
+function updateCar(){
+ car=cars[$("carSelect").value];$("heroName").textContent=car.name;$("heroSpec").textContent=car.spec+" · SYNTH ENGINE MODEL";
+ if(running){target=car.idle;rpm=Math.max(rpm,car.idle)}
+}
+$("carSelect").addEventListener("change",updateCar);
+function setThrottle(v){v=Math.max(0,Math.min(100,v));$("throttle").value=v;$("throttleVal").textContent=Math.round(v)+"%";target=running?car.idle+v/100*(car.red-car.idle):0}
+$("throttle").addEventListener("input",e=>setThrottle(+e.target.value));
+function start(){
+ setupAudio();audio.resume();running=!running;
+ if(running){rpm=car.idle;target=car.idle;gain.gain.setTargetAtTime(.13,audio.currentTime,.12);noiseGain.gain.setTargetAtTime(.012,audio.currentTime,.2);$("startBtn").textContent="⏻  STOP ENGINE";$("engineState").textContent="ON";$("revBtn").disabled=false}
+ else{target=0;setThrottle(0);gain.gain.setTargetAtTime(0,audio.currentTime,.18);noiseGain.gain.setTargetAtTime(0,audio.currentTime,.18);$("startBtn").textContent="⏻  START ENGINE";$("engineState").textContent="OFF";$("revBtn").disabled=true}
+}
+$("startBtn").addEventListener("click",start);
+function revDown(){if(!running)return;setThrottle(72)}
+function revUp(){setThrottle(0)}
+const rev=$("revBtn");rev.addEventListener("pointerdown",e=>{e.preventDefault();revDown()});["pointerup","pointercancel","pointerleave"].forEach(ev=>rev.addEventListener(ev,revUp));
+rev.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")revDown()});rev.addEventListener("keyup",revUp);
+document.querySelectorAll(".gear").forEach(b=>b.addEventListener("click",()=>{
+ gear=b.dataset.gear;document.querySelectorAll(".gear").forEach(x=>x.classList.toggle("active",x===b));$("gearMetric").textContent=gear;
+ if(running&&gear!=="P"){target=Math.max(car.idle,target-250);setTimeout(()=>{if(running)target=Math.max(car.idle,+$("throttle").value/100*(car.red-car.idle)+car.idle)},220)}
+}));
+function tick(){
+ const dt=1/60;rpm+=(target-rpm)*(target>rpm?.075:.035);if(!running&&rpm<15)rpm=0;
+ const norm=Math.max(0,Math.min(1,rpm/car.red)),freq=Math.max(25,rpm/60*car.cyl/2);
+ if(audio&&running){osc1.frequency.setTargetAtTime(freq,audio.currentTime,.035);osc2.frequency.setTargetAtTime(freq*2.01,audio.currentTime,.04);filter.frequency.setTargetAtTime(450+norm*2600,audio.currentTime,.06);gain.gain.setTargetAtTime(.07+norm*.11,audio.currentTime,.06);noiseGain.gain.setTargetAtTime(.006+norm*.025,audio.currentTime,.08)}
+ $("rpmText").textContent=Math.round(rpm).toLocaleString();$("needle").setAttribute("transform",`rotate(${-130+norm*260} 160 166)`);
+ $("arc").setAttribute("stroke-dasharray",`${norm*384} 400`);$("speed").textContent=gear==="P"?"0":Math.round(norm*210);raf=requestAnimationFrame(tick);
+}
+tick();
+$("sampleFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;setupAudio();try{sampleBuffer=await audio.decodeAudioData(await file.arrayBuffer());$("samplePlay").disabled=false;$("sampleStatus").textContent="Loaded: "+file.name+" · tap Play Recording";}catch(err){$("sampleStatus").textContent="Could not read that audio file."}
+});
+$("samplePlay").addEventListener("click",()=>{
+ if(!sampleBuffer)return;setupAudio();audio.resume();if(sampleSource){try{sampleSource.stop()}catch(e){}}
+ sampleSource=audio.createBufferSource();sampleSource.buffer=sampleBuffer;sampleGain=audio.createGain();sampleGain.gain.value=.65;sampleSource.connect(sampleGain);sampleGain.connect(audio.destination);sampleSource.start();
+ $("sampleStatus").textContent="Playing your loaded recording.";
+});
+</script>
+</body></html>
